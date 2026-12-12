@@ -12,6 +12,9 @@ exit /b %RC%
 # Install-PokemonRed
 # Builds Pokemon Red (UE) on this PC from the pokered disassembly and leaves a clean
 # source folder (no git or GitHub files) that you can play, modify and rebuild.
+# Then installs AnkiRed, the Anki add-on that plays this game with your reviews.
+# Run it again any time: a finished game folder is kept, and AnkiRed is updated
+# (your AnkiRed saves and settings are kept).
 #
 # Run it by double-clicking this file, or paste this line into PowerShell:
 #   irm <raw URL of this file> | iex
@@ -19,6 +22,8 @@ exit /b %RC%
 # Optional settings (set them before running):
 #   POKEMONRED_DIR     folder to create      (default: %USERPROFILE%\PokemonRed)
 #   POKEMONRED_CYGWIN  Cygwin to use/install (default: C:\cygwin64)
+#   POKEMONRED_NO_ANKIRED=1   build the game only, skip AnkiRed
+#   POKEMONRED_ANKI_ADDONS    Anki's add-on folder (default: %APPDATA%\Anki2\addons21)
 
 & {
     $ErrorActionPreference = 'Stop'
@@ -33,17 +38,27 @@ exit /b %RC%
     $CygMirror   = 'https://mirrors.kernel.org/sourceware/cygwin/'
     $RomSha1     = 'EA9BCAE617FDF159B045185467AE58B2E4A48B9A'
     $StripNames  = @('.github', '.gitattributes', '.gitignore', 'README.md', 'INSTALL.md')
+    $AnkiRedUrl    = if ($env:POKEMONRED_ANKIRED_URL) { $env:POKEMONRED_ANKIRED_URL } else { 'https://github.com/MaKans1/pokemon-red-builder/releases/download/v1.1/AnkiRed.ankiaddon' }
+    $AnkiRedSha256 = '3D2276752F2C6F9136E2CB54386D60971A26F190F732D2F5A0EAE40CD4F7AC55'
 
     $InstallDir = if ($env:POKEMONRED_DIR) { $env:POKEMONRED_DIR } else { Join-Path $env:USERPROFILE 'PokemonRed' }
     $CygRoot    = if ($env:POKEMONRED_CYGWIN) { $env:POKEMONRED_CYGWIN } else { 'C:\cygwin64' }
     $InstallDir = [IO.Path]::GetFullPath($InstallDir)
     $CygRoot    = [IO.Path]::GetFullPath($CygRoot)
+    $WantAnkiRed = -not $env:POKEMONRED_NO_ANKIRED
+    $Addons     = if ($env:POKEMONRED_ANKI_ADDONS) { $env:POKEMONRED_ANKI_ADDONS } else { Join-Path $env:APPDATA 'Anki2\addons21' }
+    $Addons     = [IO.Path]::GetFullPath($Addons)
+    $AnkiThere  = Test-Path -LiteralPath (Split-Path $Addons)
 
     function Say([string]$Message) { Write-Host "==> $Message" -ForegroundColor Cyan }
     function Get-Download([string]$Url, [string]$Path) { Invoke-WebRequest -Uri $Url -OutFile $Path -UseBasicParsing }
 
     if (-not [Environment]::Is64BitOperatingSystem) { throw 'This installer needs 64-bit Windows.' }
-    if ((Test-Path -LiteralPath $InstallDir) -and (Get-ChildItem -LiteralPath $InstallDir -Force | Select-Object -First 1)) {
+    # A game folder this installer already finished (retail ROM + symbols + notes) is kept as it is.
+    $Rom = Join-Path $InstallDir 'pokered.gbc'
+    $AlreadyBuilt = (Test-Path -LiteralPath $Rom) -and (Test-Path -LiteralPath (Join-Path $InstallDir 'pokered.sym')) -and
+        (Test-Path -LiteralPath (Join-Path $InstallDir 'BUILD.txt')) -and ((Get-FileHash -LiteralPath $Rom -Algorithm SHA1).Hash -eq $RomSha1)
+    if (-not $AlreadyBuilt -and (Test-Path -LiteralPath $InstallDir) -and (Get-ChildItem -LiteralPath $InstallDir -Force | Select-Object -First 1)) {
         throw "$InstallDir already exists and is not empty. Rename or delete it (or set POKEMONRED_DIR to another folder), then run this again."
     }
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -53,9 +68,13 @@ exit /b %RC%
     Write-Host "  Game folder : $InstallDir"
     Write-Host "  Cygwin      : $CygRoot (make + gcc, installed if missing)"
     Write-Host '  rgbds 0.6.1 : added to Cygwin if missing'
+    if ($WantAnkiRed) { Write-Host "  AnkiRed     : the Anki add-on, into $Addons\ankired" }
     Write-Host '  Downloads go to a temporary folder that is deleted at the end.'
     Write-Host ''
 
+  if ($AlreadyBuilt) {
+    Say "Pokemon Red is already built in $InstallDir (ROM checked); keeping it"
+  } else {
     $CreatedDir = -not (Test-Path -LiteralPath $InstallDir)
     $Succeeded = $false
     $Work = Join-Path ([IO.Path]::GetTempPath()) ('pokemonred-setup-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -197,11 +216,69 @@ pokered.sav   your save; an emulator creates it next to the ROM.
             Write-Host "Removed the unfinished folder $InstallDir so you can run this again." -ForegroundColor Yellow
         }
     }
+  }
+
+    # ---- 8. AnkiRed, the Anki add-on (it finds this game folder by itself) ----
+    if ($WantAnkiRed) {
+        $Work = Join-Path ([IO.Path]::GetTempPath()) ('ankired-setup-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+        New-Item -ItemType Directory -Path $Work | Out-Null
+        try {
+            Say 'Downloading AnkiRed'
+            $Pkg = Join-Path $Work 'AnkiRed.zip'
+            Get-Download $AnkiRedUrl $Pkg
+            $Hash = (Get-FileHash -LiteralPath $Pkg -Algorithm SHA256).Hash
+            if ($Hash -ne $AnkiRedSha256) { throw "The AnkiRed download does not match its expected checksum ($Hash). Stopping." }
+            $New = Join-Path $Work 'ankired'
+            Expand-Archive -LiteralPath $Pkg -DestinationPath $New
+            if (-not (Test-Path -LiteralPath (Join-Path $New '__init__.py'))) { throw 'The AnkiRed download is not an Anki add-on.' }
+
+            if (Get-Process -Name anki -ErrorAction SilentlyContinue) {
+                Say 'Anki is open. Close it to finish installing AnkiRed (this window waits)'
+                while (Get-Process -Name anki -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }
+            }
+            $Dest = Join-Path $Addons 'ankired'
+            if (Test-Path -LiteralPath $Dest) {
+                # an update: the old add-on code goes to a backup zip; saves and settings (user_files) stay
+                $BackupDir = Join-Path $env:LOCALAPPDATA 'AnkiRed\backups'
+                New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
+                $Old = @(Get-ChildItem -LiteralPath $Dest -Force | Where-Object { $_.Name -notin @('user_files', 'meta.json') })
+                if ($Old.Count) {
+                    $Zip = Join-Path $BackupDir ('ankired-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.zip')
+                    Compress-Archive -LiteralPath $Old.FullName -DestinationPath $Zip
+                    $Old | Remove-Item -Recurse -Force
+                    Say "Updating AnkiRed (the previous version is in $Zip)"
+                }
+            } else {
+                New-Item -ItemType Directory -Force -Path $Dest | Out-Null
+            }
+            Get-ChildItem -LiteralPath $New -Force | Where-Object { $_.Name -ne 'manifest.json' } | Copy-Item -Destination $Dest -Recurse -Force
+            $Meta = Join-Path $Dest 'meta.json'
+            if (-not (Test-Path -LiteralPath $Meta)) { [IO.File]::WriteAllText($Meta, '{"name": "AnkiRed"}', (New-Object Text.UTF8Encoding $false)) }
+            # where the game is: AnkiRed looks in %USERPROFILE%\PokemonRed and POKEMONRED_DIR on its own, but a
+            # folder chosen just for this run wouldn't be found later, so a new install is told
+            $UserFiles = Join-Path $Dest 'user_files'
+            $Settings = Join-Path $UserFiles 'settings.json'
+            if (-not (Test-Path -LiteralPath $Settings)) {
+                New-Item -ItemType Directory -Force -Path $UserFiles | Out-Null
+                $Json = @{ game_folder = $InstallDir } | ConvertTo-Json
+                [IO.File]::WriteAllText($Settings, $Json, (New-Object Text.UTF8Encoding $false))
+            }
+            Say "AnkiRed installed in $Dest"
+        } finally {
+            if (Test-Path -LiteralPath $Work) { Remove-Item -LiteralPath $Work -Recurse -Force -ErrorAction SilentlyContinue }
+        }
+    }
 
     Write-Host ''
     Write-Host 'Done.' -ForegroundColor Green
     Write-Host "  ROM    : $Rom (matches Pokemon Red (UE))"
     Write-Host "  Notes  : $(Join-Path $InstallDir 'BUILD.txt')"
-    Write-Host '  Play it in any Game Boy emulator. To change the game, edit the source and'
-    Write-Host '  run "make red" in the Cygwin terminal (see BUILD.txt).'
+    if ($WantAnkiRed) {
+        Write-Host "  AnkiRed: $(Join-Path $Addons 'ankired')"
+        if (-not $AnkiThere) { Write-Host '  Anki is not installed yet: get it from https://apps.ankiweb.net (AnkiRed is ready for it).' }
+        Write-Host '  Start Anki and review: AnkiRed opens with your reviews (or Tools > AnkiRed).'
+    } else {
+        Write-Host '  Play it in any Game Boy emulator. To change the game, edit the source and'
+        Write-Host '  run "make red" in the Cygwin terminal (see BUILD.txt).'
+    }
 }
