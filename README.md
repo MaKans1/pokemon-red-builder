@@ -22,10 +22,14 @@ This repository doesn't contain or distribute the game. The ROM is built from so
 **Option B: one line in PowerShell**
 
 ```powershell
-irm https://raw.githubusercontent.com/MaKans1/pokemon-red-builder/v1.1/Install-PokemonRed.cmd | iex
+irm https://raw.githubusercontent.com/MaKans1/pokemon-red-builder/v1.2/Install-PokemonRed.cmd | iex
 ```
 
 You don't need admin rights.
+
+**Already have it?** Run either option again to update AnkiRed. Your game folder, saves and settings are kept.
+
+**Already built pokered yourself?** Download just [AnkiRed.ankiaddon](https://github.com/MaKans1/pokemon-red-builder/releases/latest/download/AnkiRed.ankiaddon), install it in Anki with **Tools › Add-ons › Install from file…**, restart Anki, then point it at your built folder once with **Tools › AnkiRed › Choose game folder…**. It's made for and tested with pokered commit `1b9540c`, the one this installer uses.
 
 ## What it does
 
@@ -65,7 +69,9 @@ It won't overwrite anything. If the game folder already exists and isn't a finis
 
 ## Playing and modifying
 
-- **Play with Anki:** each card you answer moves the game on (a step, a line of text, a battle move). An autopilot plays the story; it stops for choices that are yours, like your starter, learning moves and evolutions. See the README inside the add-on for more.
+- **Play with Anki:** each card you answer moves the game on (a step, a line of text, a battle move). An autopilot plays the story and stops for choices that are yours: your name, your starter and any shiny, always.
+- **Choose how much you do yourself:** the **AnkiRed** menu in Anki has **Control Settings**. Tick whatever you want to do yourself (moves, evolutions, catching, gym leaders, puzzles and more) and the autopilot waits for you there.
+- **Map:** **AnkiRed › Map** shows where you are, where you've been and what's next.
 - **Play on its own:** open `pokered.gbc` in any Game Boy emulator. Your save (`pokered.sav`) is written next to it.
 - **Modify:** edit the `.asm` files, then open **Cygwin64 Terminal**, `cd` to the folder (the exact command is in `BUILD.txt`) and run `make red`. After you change anything, the SHA-1 no longer matches the retail game. That's expected.
 
