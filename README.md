@@ -1,10 +1,10 @@
 # Pokémon Red builder for Windows
 
-One file that builds **Pokémon Red (UE)** on your own PC from the [pret/pokered](https://github.com/pret/pokered) disassembly. When it's done you get a clean folder with:
+One file that builds **Pokémon Red (UE)** on your own PC from the [pret/pokered](https://github.com/pret/pokered) disassembly, then installs **AnkiRed**, an Anki add-on that plays it with your reviews. When it's done you get:
 
-- the playable ROM (`pokered.gbc`), checked byte-for-byte against the retail game
-- the full source code, ready to modify
-- a toolchain that rebuilds it with one command
+- a clean game folder with the playable ROM (`pokered.gbc`), checked byte-for-byte against the retail game
+- the full source code, ready to modify, and a toolchain that rebuilds it with one command
+- AnkiRed in Anki, already pointed at that folder: start Anki and review
 
 Nothing in the folder points back to GitHub: there's no `.git` folder, no CI files and no README or INSTALL files that link out. The downloads are deleted when it finishes.
 
@@ -16,12 +16,13 @@ This repository doesn't contain or distribute the game. The ROM is built from so
 
 1. Download [Install-PokemonRed.cmd](https://github.com/MaKans1/pokemon-red-builder/releases/latest/download/Install-PokemonRed.cmd).
 2. Double-click it. Windows will warn about an unrecognized app: click **More info → Run anyway**.
-3. Wait about 5 minutes. The window shows each step and says **Done.** at the end.
+3. Wait about 5 minutes. The window shows each step and says **Done.** at the end. If Anki is open, it waits for you to close it before adding AnkiRed.
+4. Start Anki. AnkiRed sets itself up from the game folder the first time (a few seconds) and opens when you review.
 
 **Option B: one line in PowerShell**
 
 ```powershell
-irm https://raw.githubusercontent.com/MaKans1/pokemon-red-builder/v1.0/Install-PokemonRed.cmd | iex
+irm https://raw.githubusercontent.com/MaKans1/pokemon-red-builder/v1.1/Install-PokemonRed.cmd | iex
 ```
 
 You don't need admin rights.
@@ -35,7 +36,10 @@ You don't need admin rights.
 5. **Notes.** It writes `BUILD.txt` with build steps for your PC.
 6. **Build.** It runs `make red`.
 7. **Verify.** It checks that `pokered.gbc` has SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`, the hash of the retail cartridge.
-8. **Clean up.** It deletes the temporary download folder.
+8. **AnkiRed.** It downloads `AnkiRed.ankiaddon` from this repository's release, checks it against a pinned SHA-256, and puts it in Anki's add-on folder (`%APPDATA%\Anki2\addons21\ankired`), telling it where the game folder is. If Anki isn't installed yet, get it from [apps.ankiweb.net](https://apps.ankiweb.net); AnkiRed is ready for it.
+9. **Clean up.** It deletes the temporary download folders.
+
+**Running it again** is safe: a game folder it already finished is kept (the ROM is re-checked), and AnkiRed is updated. Your AnkiRed saves and settings are kept; the old add-on code goes to a zip in `%LOCALAPPDATA%\AnkiRed\backups`.
 
 If a step fails, it stops, tells you why, and removes the half-made game folder so you can simply run it again.
 
@@ -45,21 +49,24 @@ If a step fails, it stops, tells you why, and removes the half-made game folder 
 |---|---|
 | Game folder | `%USERPROFILE%\PokemonRed` (for example `C:\Users\you\PokemonRed`) |
 | Cygwin, make, gcc, rgbds | `C:\cygwin64` and a **Cygwin64 Terminal** Start-menu shortcut |
+| AnkiRed | `%APPDATA%\Anki2\addons21\ankired` (its saves are in `user_files` there, one per PC) |
 
 To use different places, set these before running:
 
 ```powershell
 $env:POKEMONRED_DIR = 'D:\Games\PokemonRed'   # game folder
 $env:POKEMONRED_CYGWIN = 'D:\cygwin64'        # Cygwin location
+$env:POKEMONRED_NO_ANKIRED = '1'              # build the game only, no AnkiRed
 ```
 
-It won't overwrite anything. If the game folder already exists and isn't empty, it stops. If a different rgbds version is already in Cygwin, it stops instead of replacing it.
+It won't overwrite anything. If the game folder already exists and isn't a finished build from this installer, it stops. If a different rgbds version is already in Cygwin, it stops instead of replacing it.
 
-**To uninstall,** delete the game folder, `C:\cygwin64`, and the Cygwin folder in the Start menu.
+**To uninstall,** delete the game folder, `C:\cygwin64`, and the Cygwin folder in the Start menu. Remove AnkiRed in Anki under **Tools › Add-ons**.
 
 ## Playing and modifying
 
-- **Play:** open `pokered.gbc` in any Game Boy emulator. Your save (`pokered.sav`) is written next to it.
+- **Play with Anki:** each card you answer moves the game on (a step, a line of text, a battle move). An autopilot plays the story; it stops for choices that are yours, like your starter, learning moves and evolutions. See the README inside the add-on for more.
+- **Play on its own:** open `pokered.gbc` in any Game Boy emulator. Your save (`pokered.sav`) is written next to it.
 - **Modify:** edit the `.asm` files, then open **Cygwin64 Terminal**, `cd` to the folder (the exact command is in `BUILD.txt`) and run `make red`. After you change anything, the SHA-1 no longer matches the retail game. That's expected.
 
 ## Credits
@@ -67,5 +74,6 @@ It won't overwrite anything. If the game folder already exists and isn't empty, 
 - [pret](https://github.com/pret) for the pokered disassembly
 - [gbdev/rgbds](https://github.com/gbdev/rgbds) for the Game Boy assembler
 - [Cygwin](https://cygwin.com)
+- [binjgb](https://github.com/binji/binjgb) (MIT), the Game Boy emulator inside AnkiRed
 
 Pokémon is © Nintendo / Creatures Inc. / GAME FREAK inc. This tool is meant for people who own the game. It isn't affiliated with or endorsed by any of them.
