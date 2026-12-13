@@ -22,7 +22,7 @@ This repository doesn't contain or distribute the game. The ROM is built from so
 **Option B: one line in PowerShell**
 
 ```powershell
-irm https://raw.githubusercontent.com/MaKans1/pokemon-red-builder/v1.2/Install-PokemonRed.cmd | iex
+irm https://raw.githubusercontent.com/MaKans1/pokemon-red-builder/v1.3/Install-PokemonRed.cmd | iex
 ```
 
 You don't need admin rights.
@@ -71,7 +71,12 @@ It won't overwrite anything. If the game folder already exists and isn't a finis
 
 - **Play with Anki:** each card you answer moves the game on (a step, a line of text, a battle move). An autopilot plays the story and stops for choices that are yours: your name, your starter and any shiny, always.
 - **Choose how much you do yourself:** the **AnkiRed** menu in Anki has **Control Settings**. Tick whatever you want to do yourself (moves, evolutions, catching, gym leaders, puzzles and more) and the autopilot waits for you there.
-- **Map:** **AnkiRed › Map** shows where you are, where you've been and what's next.
+- **Choose how Red plays:** **AnkiRed › Behavior Settings** has 47 numbers and rules, like how many Pokémon to train, when to heal and how much money to spend.
+- **Team:** **AnkiRed › Team** shows your PC boxes and your team. Drag Pokémon in or out, and Red makes the changes himself the next time he's near a Pokémon Center. Lock the team to keep it.
+- **Daily Recap:** **AnkiRed › Daily Recap** tells you what Red did today, in the game's own text box.
+- **Phone Sync:** reviews from your phone count too. Press **AnkiRed › Phone Sync** after syncing, and that many of your next cards count double.
+- **Map:** **AnkiRed › Map** shows where you are, where you've been and what's next. Scroll to zoom, drag to move.
+- **Controllers** (8BitDo, Xbox, PlayStation, Switch Pro layouts) work through the [Contanki](https://ankiweb.net/shared/info/1898790263) add-on. Select + Start switches between the game and your cards.
 - **Play on its own:** open `pokered.gbc` in any Game Boy emulator. Your save (`pokered.sav`) is written next to it.
 - **Modify:** edit the `.asm` files, then open **Cygwin64 Terminal**, `cd` to the folder (the exact command is in `BUILD.txt`) and run `make red`. After you change anything, the SHA-1 no longer matches the retail game. That's expected.
 

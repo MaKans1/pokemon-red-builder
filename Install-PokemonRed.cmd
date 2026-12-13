@@ -38,8 +38,8 @@ exit /b %RC%
     $CygMirror   = 'https://mirrors.kernel.org/sourceware/cygwin/'
     $RomSha1     = 'EA9BCAE617FDF159B045185467AE58B2E4A48B9A'
     $StripNames  = @('.github', '.gitattributes', '.gitignore', 'README.md', 'INSTALL.md')
-    $AnkiRedUrl    = if ($env:POKEMONRED_ANKIRED_URL) { $env:POKEMONRED_ANKIRED_URL } else { 'https://github.com/MaKans1/pokemon-red-builder/releases/download/v1.2/AnkiRed.ankiaddon' }
-    $AnkiRedSha256 = '5A880988578E1D48242172BE0F89D0751453E85D4C44A6014AB2E73D3F66EA3C'
+    $AnkiRedUrl    = if ($env:POKEMONRED_ANKIRED_URL) { $env:POKEMONRED_ANKIRED_URL } else { 'https://github.com/MaKans1/pokemon-red-builder/releases/download/v1.3/AnkiRed.ankiaddon' }
+    $AnkiRedSha256 = 'FF91DF3F669F9658C41D31A0875F94F5AA63488E9C841B9257B3C72AFB1A75A1'
 
     $InstallDir = if ($env:POKEMONRED_DIR) { $env:POKEMONRED_DIR } else { Join-Path $env:USERPROFILE 'PokemonRed' }
     $CygRoot    = if ($env:POKEMONRED_CYGWIN) { $env:POKEMONRED_CYGWIN } else { 'C:\cygwin64' }
