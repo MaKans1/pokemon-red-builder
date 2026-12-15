@@ -88,3 +88,7 @@ It won't overwrite anything. If the game folder already exists and isn't a finis
 - [binjgb](https://github.com/binji/binjgb) (MIT), the Game Boy emulator inside AnkiRed
 
 Pokémon is © Nintendo / Creatures Inc. / GAME FREAK inc. This tool is meant for people who own the game. It isn't affiliated with or endorsed by any of them.
+
+## Installer notice
+
+Review the [installer notice](TERMS.md) before running the installer. It asks for your consent to continue.
