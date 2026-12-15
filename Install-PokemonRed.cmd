@@ -28,6 +28,30 @@ exit /b %RC%
 & {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
+    $ConsentNotice = @'
+AnkiRed installer notice
+
+Responsibility and permissions
+
+You are responsible for making sure you have permission to use the game and third-party materials and for following applicable law and third-party terms.
+
+No affiliation or license
+
+This independent project is not affiliated with or endorsed by Nintendo, Creatures, Game Freak, The Pokemon Company, or Anki. This notice grants no rights to games, third-party materials, or trademarks.
+
+Warranty and liability
+
+To the extent permitted by law, the authors and contributors provide this installer "AS IS" without warranties, including merchantability, fitness for a particular purpose, and noninfringement. To that same extent, they disclaim liability for losses arising from use of the installer, including data loss and indirect or consequential damages. Nothing here limits rights or liabilities that cannot legally be waived.
+
+Back up your files before installing or updating.
+'@
+    Write-Host $ConsentNotice
+    $Consent = Read-Host 'Type YES to accept these terms and continue, or press Enter to cancel'
+    if ($Consent -ne 'YES') {
+        Write-Host 'Installation cancelled.'
+        return
+    }
+    # End of installer consent.
 
     # ---- Pinned inputs: every download is checked before it is used ----
     $Commit      = '1b9540cc49f76626445d2cb5744be1e81c709ca8'
