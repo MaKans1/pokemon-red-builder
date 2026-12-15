@@ -43,7 +43,7 @@ You don't need admin rights.
 8. **AnkiRed.** It downloads `AnkiRed.ankiaddon` from this repository's release, checks it against a pinned SHA-256, and puts it in Anki's add-on folder (`%APPDATA%\Anki2\addons21\ankired`), telling it where the game folder is. If Anki isn't installed yet, get it from [apps.ankiweb.net](https://apps.ankiweb.net); AnkiRed is ready for it.
 9. **Clean up.** It deletes the temporary download folders.
 
-**Running it again** is safe: a game folder it already finished is kept (the ROM is re-checked), and AnkiRed is updated. Your AnkiRed saves and settings are kept; the old add-on code goes to a zip in `%LOCALAPPDATA%\AnkiRed\backups`.
+**Running it again** updates AnkiRed while keeping your saves and settings. The previous add-on folder is backed up in `%LOCALAPPDATA%\AnkiRed\backups` before the update.
 
 If a step fails, it stops, tells you why, and removes the half-made game folder so you can simply run it again.
 
