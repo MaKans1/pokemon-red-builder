@@ -254,12 +254,12 @@ exit /b %RC%
 
     function Test-GameFolder([string]$Path) {
         if (-not (Test-Path -LiteralPath $Path -PathType Container)) { return $false }
-        foreach ($FileName in @('pokered.gbc', 'pokered.sym')) {
+        foreach ($FileName in @('pokered.gbc', 'pokered.sym', 'charmap.asm')) {
             $FilePath = Join-Path $Path $FileName
             $FileItem = Get-Item -LiteralPath $FilePath -Force -ErrorAction SilentlyContinue
             if (-not $FileItem -or $FileItem.PSIsContainer -or $FileItem.Length -le 0) { return $false }
         }
-        foreach ($DirectoryName in @('data', 'maps', 'scripts', 'constants', 'gfx')) {
+        foreach ($DirectoryName in @('data\maps', 'maps', 'scripts', 'constants', 'engine', 'gfx\blocksets')) {
             if (-not (Test-Path -LiteralPath (Join-Path $Path $DirectoryName) -PathType Container)) { return $false }
         }
         return $true

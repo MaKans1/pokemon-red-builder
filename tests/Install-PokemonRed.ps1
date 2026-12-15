@@ -29,8 +29,9 @@ function New-SyntheticGame {
     param([string]$Path, [switch]$Invalid)
     New-Item -ItemType Directory -Path $Path -Force | Out-Null
     Write-TestFile (Join-Path $Path 'pokered.gbc') $(if ($Invalid) { '' } else { 'synthetic rom' })
+    Write-TestFile (Join-Path $Path 'charmap.asm') 'synthetic character map'
     Write-TestFile (Join-Path $Path 'pokered.sym') 'synthetic symbols'
-    foreach ($Relative in @('data', 'maps', 'scripts', 'constants', 'gfx')) {
+    foreach ($Relative in @('data\maps', 'maps', 'scripts', 'constants', 'engine', 'gfx\blocksets')) {
         $Directory = Join-Path $Path $Relative
         New-Item -ItemType Directory -Path $Directory -Force | Out-Null
         if (-not $Invalid) { Write-TestFile (Join-Path $Directory 'synthetic.txt') 'placeholder' }

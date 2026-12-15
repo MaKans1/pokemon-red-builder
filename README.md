@@ -8,17 +8,19 @@ Version 1.3 built the game from source and installed AnkiRed. This version only 
 
 ## Before you run it
 
-Use a local game folder that you are authorized to use. It must contain these items at its top level:
+Use a local game folder that you are authorized to use. The installer checks the following layout. AnkiRed checks the ROM and symbols in more detail on first use.
 
 ```text
 PokemonRed\
   pokered.gbc       (nonempty file)
   pokered.sym       (nonempty file)
-  data\
+  charmap.asm       (nonempty file)
+  data\maps\
+  engine\
   maps\
   scripts\
   constants\
-  gfx\
+  gfx\blocksets\
 ```
 
 The default game folder is `%USERPROFILE%\PokemonRed`. Set `POKEMONRED_DIR` to use another folder. If the configured folder is missing or does not meet the requirements, the installer asks for a folder to use.
